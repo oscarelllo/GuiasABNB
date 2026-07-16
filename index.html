@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía del Huésped - Posadas</title>
+    <style>
+        :root {
+            --primary: #008489; /* Estilo Airbnb */
+            --primary-dark: #006A6F;
+            --background: #f7f7f7;
+            --card-bg: #ffffff;
+            --text-main: #484848;
+            --text-light: #767676;
+            --border: #e4e4e4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--background);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-top: 140px; /* Espacio para el header fijo */
+        }
+
+        /* Contenedor principal */
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background-color: var(--card-bg);
+            min-height: 100vh;
+            box-shadow: 0 0 10px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Cabecera fija */
+        .fixed-header-container {
+            position: fixed;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--card-bg);
+            z-index: 1000;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header {
+            padding: 15px 20px 5px 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 2px;
+        }
+
+        header p {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* Navegación (ahora adaptada a 5 botones) */
+        nav {
+            display: flex;
+            justify-content: space-around;
+            padding: 5px 0 8px 0;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 0.68rem; /* Ajustado ligeramente para que entren bien los 5 botones */
+            cursor: pointer;
+            width: 20%; /* 5 columnas = 20% cada una */
+            padding: 4px 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn.active {
+            color: var(--primary);
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        .nav-icon {
+            font-size: 1.15rem;
+            margin-bottom: 2px;
+        }
+
+        /* Secciones de contenido */
+        .content-section {
+            padding: 20px;
+            display: none; 
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--text-main);
+            border-left: 4px solid var(--primary);
+            padding-left: 10px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .card-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .alert-box {
+            background-color: #fff8f6;
+            border: 1px solid #ffe3e0;
+            border-left: 4px solid #ff5a5f;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        ol, ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        /* Acordeones */
+        .accordion-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            background-color: var(--card-bg);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        .accordion-header {
+            width: 100%;
+            background: none;
+            border: none;
+            padding: 16px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+
+        .accordion-header:hover {
+            background-color: #fafafa;
+        }
+
+        .accordion-icon {
+            font-size: 0.8rem;
+            transition: transform 0.3s ease;
+            color: var(--text-light);
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease;
+            padding: 0 16px;
+            background-color: #ffffff;
+            border-top: 1px solid transparent;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(180deg);
+        }
+
+        .accordion-item.active .accordion-content {
+            padding: 16px;
+            max-height: 1500px; 
+            border-top: 1px solid var(--border);
+        }
+
+        /* Clima */
+        .weather-container {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            gap: 8px;
+        }
+
+        .weather-day {
+            flex: 1;
+            background-color: #fafafa;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .weather-temp {
+            font-weight: bold;
+            margin-top: 4px;
+            font-size: 0.9rem;
+        }
+
+        .weather-emoji {
+            font-size: 1.6rem;
+            margin: 4px 0;
+        }
+
+        /* Botones de acción */
+        .map-btn, .whatsapp-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: var(--primary);
+            color: white;
+            text-decoration: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-top: 12px;
+            text-align: center;
+            transition: background-color 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0,132,137,0.2);
+        }
+
+        .map-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .whatsapp-btn {
+            background-color: #25D366;
+            box-shadow: 0 2px 5px rgba(37,211,102,0.2);
+        }
+
+        .whatsapp-btn:hover {
+            background-color: #128C7E;
+        }
+
+        /* Videos */
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+            background: #000;
+            margin-top: 12px;
+        }
+
+        .video-container iframe, 
+        .video-container video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        
+        <!-- HEADER Y NAVEGACIÓN FIJOS ARRIBA -->
+        <div class="fixed-header-container">
+            <header>
+                <h1>¡Te damos la bienvenida!</h1>
+                <p>Guía interactiva para tu estadía en Posadas</p>
+            </header>
+
+            <nav>
+                <button class="nav-btn active" onclick="changeTab('inicio', this)">
+                    <span class="nav-icon">🏠</span>
+                    <span>Inicio</span>
+                </button>
+                <button class="nav-btn" onclick="changeTab('manuales', this)">
+                    <span class="nav-icon">🔧</span>
+                    <span>Manual</span>
+                </button>
+                <button class="nav-btn" onclick="changeTab('mascotas', this)">
+                    <span class="nav-icon">🐾</span>
+                    <span>Mascotas</span>
+                </button>
+                <button class="nav-btn" onclick="changeTab('contacto', this)">
+                    <span class="nav-icon">📞</span>
+                    <span>Contacto</span>
+                </button>
+                <button class="nav-btn" onclick="changeTab('salida', this)">
+                    <span class="nav-icon">🚪</span>
+                    <span>Salida</span>
+                </button>
+            </nav>
+        </div>
+
+        <!-- SECCIÓN 1: INICIO -->
+        <section id="inicio" class="content-section active">
+            <h2>Datos Clave</h2>
+            
+            <div class="card">
+                <div class="card-title">📍 Ubicación del Departamento</div>
+                <p><strong>Dirección:</strong> Bermúdez 1755, Posadas, Misiones.</p>
+                <p style="margin-top: 8px; color: var(--text-light); font-size: 0.9rem;">
+                    El departamento está ubicado en una excelente zona, segura y muy cercana al centro de la ciudad.
+                </p>
+            </div>
+
+            <div class="card">
+                <div class="card-title">⛅ Clima en Posadas</div>
+                <p style="font-size: 0.95rem; color: var(--text-main);">Así va a estar el clima hoy, mañana y pasado:</p>
+                <div id="weather-loading" style="text-align: center; color: var(--text-light); padding: 10px; font-size: 0.9rem;">
+                    🔄 Consultando el pronóstico actual...
+                </div>
+                <div id="weather-forecast" class="weather-container" style="display: none;"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">🗺️ Sitios de Interés Cerca</div>
+                <p>¿Buscás dónde comprar o comer? Armamos un mapa interactivo para vos con supermercados, farmacias y locales recomendados cerca de casa:</p>
+                <a href="https://www.google.com/maps/d/edit?mid=1_wAll_CmJxBmxUniNpbRhbLcl6BUkS0&usp=sharing" target="_blank" class="map-btn">
+                    📍 Ver mapa en Google Maps
+                </a>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 2: MANUAL DE LA CASA -->
+        <section id="manuales" class="content-section">
+            <h2>Manual de la casa</h2>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 15px;">Seleccioná una opción para ver las instrucciones detalladas:</p>
+            
+            <!-- 1. Encender la cocina -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🍳 Encender la cocina</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <p>Es una cocina vitrocerámica táctil muy moderna. Seguí estos pasos sencillos para usarla:</p>
+                    <ol>
+                        <li>Asegurate de que la superficie esté limpia y de usar ollas aptas para vitrocerámica.</li>
+                        <li>Mantené presionado el botón de <strong>Encendido (Power)</strong> durante 2 segundos.</li>
+                        <li>Seleccioná la hornalla que vas a usar tocando su sensor correspondiente.</li>
+                        <li>Ajustá la potencia usando los controles de <strong>(+) y (-)</strong>.</li>
+                    </ol>
+                    <div class="video-container">
+                        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Termotanque / Ducha Caliente -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🚿 Termotanque / Ducha Caliente</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <p>Para tener una excelente experiencia con el agua caliente, prestá atención a esto:</p>
+                    <div class="alert-box">
+                        ⚠️ <strong>¡Importante!</strong> El agua caliente dura aproximadamente <strong>15 minutos continuos</strong>. Si se agota, el termotanque demora unos <strong>30 minutos</strong> en volver a calentarse por completo. Te sugerimos espaciar los baños si viajan acompañados.
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. Elementos de limpieza -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🧹 Elementos de limpieza</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <p>Si necesitás repasar algo durante tu estadía, vas a encontrar el <strong>escurridor, la escoba, la pala</strong> y otros elementos de limpieza ubicados justo al costado de la heladera.</p>
+                </div>
+            </div>
+
+            <!-- 4. Lavarropas -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>🧺 Lavarropas y Tendido</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <p>El departamento cuenta con lavarropas disponible para tu uso y un tender para colgar y secar la ropa.</p>
+                    <p style="margin-top: 10px;">📍 <strong>Ubicación:</strong> Se encuentran en la <strong>Planta Baja, al fondo del garage</strong>.</p>
+                </div>
+            </div>
+
+            <!-- 5. Televisores -->
+            <div class="accordion-item">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span>📺 Televisores y Streaming</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <p>Para tus momentos de descanso:</p>
+                    <ul style="list-style-type: disc;">
+                        <li><strong>Canales:</strong> Tené en cuenta que los televisores del departamento <strong>no disponen de canales de aire ni servicio de cable clásico</strong>.</li>
+                        <li><strong>Streaming:</strong> Las TV son Smart y cuentan con las principales aplicaciones instaladas (Netflix, Prime Video, Disney+, etc.).</li>
+                        <li><strong>Acceso:</strong> Cada huésped puede ingresar libremente y usar las plataformas colocando su <strong>propia cuenta</strong>. ¡No olvides cerrarla al salir!</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 3: MASCOTAS -->
+        <section id="mascotas" class="content-section">
+            <h2>Reglas de Mascotas</h2>
+            <div class="card">
+                <div class="card-title">🐾 Estadía Pet-Friendly</div>
+                <p>¡Nos encanta recibir a tus amigos de cuatro patas! Para garantizar una excelente convivencia, te pedimos seguir estas normas:</p>
+                <ul style="list-style-type: disc;">
+                    <li>Por favor, evitá que suban a las camas o sillones.</li>
+                    <li>No dejes a tu mascota sola en el departamento por períodos largos; suelen ladrar o arañar las puertas para intentar salir.</li>
+                    <li>Asegurate de mantener la higiene tanto dentro del departamento como en las zonas comunes.</li>
+                    <li>Tené especial cuidado porque suelen meterse bajo el sillón y rasgar la tela que cubre la parte de abajo.</li>
+                </ul>
+                <div class="alert-box" style="border-left-color: #f0a500; background-color: #fffbef; border-right: 1px solid #ffd580; border-top: 1px solid #ffd580; border-bottom: 1px solid #ffd580;">
+                    💡 Si necesitás platitos para comida, agua o bolsitas extra, consultanos y con gusto te facilitamos.
+                </div>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 4: CONTACTO (NUEVA SECCIÓN) -->
+        <section id="contacto" class="content-section">
+            <h2>Contacto y Ayuda</h2>
+            <div class="card">
+                <p style="margin-bottom: 15px; font-weight: 500;">¡Estamos para ayudarte en todo lo que esté a nuestro alcance durante tu estadía!</p>
+                
+                <ul style="list-style-type: none; margin-left: 0;">
+                    <li style="margin-bottom: 18px; display: flex; align-items: start; gap: 10px;">
+                        <span style="font-size: 1.2rem;">💬</span>
+                        <div>
+                            <strong>Plataforma Airbnb:</strong><br>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Podés escribirnos directamente a través del chat de la aplicación.</span>
+                        </div>
+                    </li>
+                    <li style="margin-bottom: 18px; display: flex; align-items: start; gap: 10px;">
+                        <span style="font-size: 1.2rem;">🟢</span>
+                        <div>
+                            <strong>WhatsApp (Oscar):</strong><br>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Escribinos al <strong style="color: var(--text-main);">+54 376 442-9377</strong> (es el mismo teléfono que figura en el perfil).</span>
+                            <a href="https://wa.me/543764429377" target="_blank" class="whatsapp-btn" style="padding: 8px 15px; font-size: 0.85rem; margin-top: 8px;">
+                                Enviar mensaje por WhatsApp
+                            </a>
+                        </div>
+                    </li>
+                    <li style="margin-bottom: 5px; display: flex; align-items: start; gap: 10px;">
+                        <span style="font-size: 1.2rem;">🔔</span>
+                        <div>
+                            <strong>Asistencia presencial:</strong><br>
+                            <span style="color: var(--text-light); font-size: 0.9rem;">Podés tocar timbre en la casa de al lado. Allí viven mis padres y te podrán ayudar con gusto en lo que sea necesario.</span>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- SECCIÓN 5: SALIDA -->
+        <section id="salida" class="content-section">
+            <h2>Normas de Salida</h2>
+            <div class="card">
+                <div class="card-title">🔑 Entrega de llaves</div>
+                <p>El proceso de salida es simple y ágil:</p>
+                <ol>
+                    <li>Chequeá no haber olvidado ninguna pertenencia.</li>
+                    <li>Dejá las llaves apoyadas <strong>sobre la mesa del comedor</strong>.</li>
+                    <li>Al salir, simplemente <strong>cerrá bien la puerta</strong> empujándola. No es necesario volver a colocarlas en las cajas de seguridad de la entrada.</li>
+                </ol>
+                <div class="alert-box" style="border-left-color: var(--primary); background-color: #f0fbfc;">
+                    💡 <strong>¡Buen viaje!</strong> Esperamos que hayas disfrutado de tu estadía en Posadas. ¡Que tengas un excelente retorno!
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // Cambiar pestañas
+        function changeTab(sectionId, btnElement) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(button => button.classList.remove('active'));
+
+            document.getElementById(sectionId).classList.add('active');
+            btnElement.classList.add('active');
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Acordeón
+        function toggleAccordion(headerElement) {
+            const currentItem = headerElement.parentElement;
+            const isOpen = currentItem.classList.contains('active');
+            
+            const allItems = document.querySelectorAll('.accordion-item');
+            allItems.forEach(item => item.classList.remove('active'));
+
+            if (!isOpen) {
+                currentItem.classList.add('active');
+            }
+        }
+
+        // Clima Dinámico
+        async function fetchWeather() {
+            try {
+                const response = await fetch('https://api.open-meteo.com/v1/forecast?latitude=-27.367&longitude=-55.896&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=America/Argentina/Buenos_Aires&forecast_days=3');
+                if (!response.ok) throw new Error('Error en la API');
+                
+                const data = await response.json();
+                const daily = data.daily;
+                
+                const container = document.getElementById('weather-forecast');
+                container.innerHTML = '';
+                
+                const labels = ['Hoy', 'Mañana', 'Pasado'];
+                
+                for (let i = 0; i < 3; i++) {
+                    const maxTemp = Math.round(daily.temperature_2m_max[i]);
+                    const minTemp = Math.round(daily.temperature_2m_min[i]);
+                    const weatherCode = daily.weather_code[i];
+                    const emoji = getWeatherEmoji(weatherCode);
+                    
+                    container.innerHTML += `
+                        <div class="weather-day">
+                            <div style="font-weight: 500; color: var(--text-light);">${labels[i]}</div>
+                            <div class="weather-emoji">${emoji}</div>
+                            <div class="weather-temp">${maxTemp}° / ${minTemp}°</div>
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('weather-loading').style.display = 'none';
+                container.style.display = 'flex';
+                
+            } catch (error) {
+                console.error('Error al obtener el clima:', error);
+                document.getElementById('weather-loading').innerText = '⚠️ No se pudo cargar el pronóstico.';
+            }
+        }
+
+        function getWeatherEmoji(code) {
+            if (code === 0) return '☀️';
+            if (code >= 1 && code <= 3) return '🌤️';
+            if (code === 45 || code === 48) return '🌫️';
+            if (code >= 51 && code <= 55) return '🌧️';
+            if (code >= 61 && code <= 65) return '🌧️';
+            if (code >= 80 && code <= 82) return '🌧️';
+            if (code >= 95 && code <= 99) return '⛈️';
+            return '☁️';
+        }
+
+        window.addEventListener('DOMContentLoaded', fetchWeather);
+    </script>
+</body>
+</html>
